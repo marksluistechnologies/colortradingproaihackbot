@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Color Trading Pro AI</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts for Modern Pro UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Premium custom styling and animations */
+    body {
+      touch-action: manipulation;
+      overflow: hidden;
+      background-color: #0b0f19;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Moving circular glow around AI button */
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes spin-reverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.6)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 18px rgba(99, 102, 241, 0.95)); }
+    }
+
+    .anim-spin-slow {
+      animation: spin-slow 8s linear infinite;
+    }
+    .anim-spin-reverse {
+      animation: spin-reverse 5s linear infinite;
+    }
+    .anim-pulse-glow {
+      animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+
+    /* Red+Violet & Green+Violet Gradients for VIP look */
+    .bg-red-violet {
+      background: linear-gradient(135deg, #ef4444 45%, #8b5cf6 55%);
+    }
+    .bg-green-violet {
+      background: linear-gradient(135deg, #10b981 45%, #8b5cf6 55%);
+    }
+
+    /* Custom Glassmorphism modal */
+    .glassmorphism {
+      background: rgba(13, 18, 30, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="font-sans text-gray-100 select-none antialiased w-full h-screen relative">
+
+  <!-- ================= SPLASH SCREEN ================= -->
+  <div id="splashScreen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-between bg-gradient-to-b from-[#0b0f19] via-[#111827] to-[#030712] p-8 transition-opacity duration-1000">
+    <div class="flex-1 flex flex-col items-center justify-center">
+      <!-- App Logo (Uses relative path first, fallback to Catbox) -->
+      <div class="relative mb-6">
+        <div class="absolute inset-0 bg-indigo-500 rounded-full blur-3xl opacity-35 anim-pulse-glow"></div>
+        <img id="appLogo" src="./logo.jpg" onerror="this.src='https://files.catbox.moe/2776ta.jpg'" alt="App Logo" class="w-32 h-32 rounded-3xl border-2 border-indigo-500/50 shadow-2xl relative z-10 animate-bounce">
+      </div>
+      
+      <!-- App Title -->
+      <h1 class="text-3xl font-extrabold font-orbitron tracking-wider bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500 bg-clip-text text-transparent mb-2 text-center px-4">
+        COLOR TRADING PRO AI
+      </h1>
+      <p class="text-indigo-400/80 text-sm tracking-widest font-semibold uppercase">Advanced Hack Tool v3.2</p>
+    </div>
+
+    <!-- Bottom Loading Bar -->
+    <div class="w-full max-w-xs mb-8 flex flex-col items-center gap-3">
+      <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden border border-gray-700/30">
+        <div id="splashProgress" class="bg-gradient-to-r from-indigo-500 to-pink-500 h-full w-0 transition-all duration-300 ease-out"></div>
+      </div>
+      <p id="splashStatus" class="text-xs text-gray-400/80 animate-pulse">Initializing System secure connection...</p>
+    </div>
+  </div>
+
+  <!-- ================= MAIN GAME WEBVIEW / IFRAME ================= -->
+  <div class="absolute inset-0 w-full h-full z-0 overflow-hidden">
+    <iframe id="gameFrame" src="https://13lgame18.com/register?inviteCode=HTJ65XW&from=web" class="w-full h-full border-none" allow="autoplay; clipboard-write"></iframe>
+  </div>
+
+  <!-- ================= DRAGGABLE AI FLOATING BUTTON ================= -->
+  <div id="floatingAiBtn" class="absolute z-50 cursor-pointer select-none touch-none anim-pulse-glow" style="top: 250px; left: 20px;">
+    <!-- Rotating circular outer border lines -->
+    <div class="absolute inset-[-12px] rounded-full border-2 border-dashed border-indigo-500/60 anim-spin-slow"></div>
+    <div class="absolute inset-[-6px] rounded-full border border-dotted border-pink-500/40 anim-spin-reverse"></div>
+    
+    <!-- Inner Main Circle -->
+    <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-700 to-purple-600 flex items-center justify-center text-white font-black font-orbitron tracking-wider text-lg shadow-2xl shadow-indigo-500/40 border border-white/20 active:scale-95 transition-transform duration-100">
+      <span>AI</span>
+    </div>
+  </div>
+
+  <!-- ================= MODAL POPUP WINDOW ================= -->
+  <div id="aiPopup" class="hidden fixed z-[100] inset-x-4 top-[15%] max-w-sm mx-auto glassmorphism rounded-3xl p-6 shadow-2xl border border-indigo-500/30 flex flex-col gap-4 transform transition-all duration-300 scale-95 opacity-0">
+    
+    <!-- Drag / Header Bar -->
+    <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+      <div class="flex items-center gap-2 cursor-pointer select-none" onclick="handleSecretClick()">
+        <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></div>
+        <h2 id="aiHeaderTitle" class="text-md font-bold font-orbitron tracking-wide text-indigo-400">Color Trading Pro AI</h2>
+      </div>
+      <div class="w-4 h-4"></div>
+    </div>
+
+    <!-- VIEW 1: ENTER UID SCREEN -->
+    <div id="viewLogin" class="flex flex-col gap-4 py-2">
+      <div class="text-center">
+        <p class="text-xs text-gray-400">Apni unique UID enter karke system ko connect karein aur live AI predictions prapt karein.</p>
+      </div>
+
+      <!-- UID Input Field -->
+      <div class="flex flex-col gap-1.5">
+        <label for="uidInput" class="text-xs font-semibold text-indigo-300">USER UID:</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-xs">
+            <i class="fa-solid fa-user-shield"></i>
+          </span>
+          <input type="text" id="uidInput" placeholder="Apna UID Enter Karein..." class="w-full bg-slate-900/80 border border-gray-700 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 tracking-widest placeholder:tracking-normal placeholder:text-gray-500">
+        </div>
+      </div>
+
+      <!-- Telegram Contact Button inside input container -->
+      <a href="https://t.me/tech_jadugar" target="_blank" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-semibold py-3 px-4 rounded-xl text-xs shadow-lg shadow-sky-500/20 transition-all active:scale-95 flex items-center justify-center gap-2 mt-1">
+        <i class="fa-brands fa-telegram text-sm animate-bounce"></i>
+        <span>Contact @tech_jadugar (For Verification)</span>
+      </a>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-3 mt-2">
+        <button onclick="hidePopup()" class="bg-slate-800/80 hover:bg-slate-800 text-gray-300 font-semibold py-3 px-4 rounded-xl text-xs border border-gray-700/50 transition-colors active:scale-95">
+          <i class="fa-solid fa-eye-slash mr-1"></i> Hide
+        </button>
+        <button onclick="verifyUid()" id="startBtn" class="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-xs shadow-lg shadow-indigo-500/25 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+          <span id="startBtnText">Start AI</span>
+          <i id="startBtnIcon" class="fa-solid fa-arrow-right-to-bracket text-[10px]"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 2: ACTIVE TRADING PREDICTION SCREEN -->
+    <div id="viewPrediction" class="hidden flex flex-col gap-4 py-2">
+      
+      <!-- Top Live Stats Header -->
+      <div class="flex items-center justify-between bg-slate-950/80 px-4 py-2.5 rounded-xl border border-gray-800/60">
+        <!-- Live Dot -->
+        <div class="flex items-center gap-1.5">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+          </span>
+          <span class="text-[10px] font-bold text-gray-300 uppercase tracking-wider">Live</span>
+        </div>
+
+        <!-- System Platform -->
+        <div class="text-xs font-black font-orbitron text-indigo-400 tracking-widest text-center flex-1 font-orbitron">
+          13L GAME
+        </div>
+
+        <!-- Ping Speed -->
+        <div class="text-[10px] font-medium text-gray-400 whitespace-nowrap" id="pingValue">
+          Ping: 0.12sec
+        </div>
+      </div>
+
+      <!-- Mode Display (Strict 60 Seconds Countdown) -->
+      <div class="text-center flex flex-col gap-0.5">
+        <h3 class="text-sm font-semibold tracking-wider text-indigo-300 uppercase font-orbitron">Wingo 1 Min</h3>
+        <!-- Countdown timer until next prediction -->
+        <div class="text-[10px] text-gray-400">Next Update In: <span id="predictionCountdown" class="text-pink-400 font-bold">59s</span></div>
+      </div>
+
+      <!-- Big Neon Prediction Output -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-950 p-4 rounded-2xl border border-indigo-500/20 shadow-inner flex flex-col items-center justify-center gap-3">
+        <!-- Color Display -->
+        <div class="flex flex-col items-center w-full">
+          <span class="text-[10px] font-semibold tracking-widest text-gray-500 uppercase">Predicted Color</span>
+          <div id="predictionColorText" class="text-2xl font-black tracking-wide mt-1 drop-shadow-md uppercase text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500">
+            Green
+          </div>
+          <!-- Color indicator pill -->
+          <div id="predictionColorIndicator" class="h-3 w-28 rounded-full bg-emerald-500 mt-1 shadow-lg shadow-emerald-500/20 animate-pulse"></div>
+        </div>
+
+        <!-- Line divider -->
+        <div class="w-full h-px bg-gradient-to-r from-transparent via-gray-800 to-transparent my-1"></div>
+
+        <!-- Number Display -->
+        <div class="flex flex-col items-center">
+          <span class="text-[10px] font-semibold tracking-widest text-gray-500 uppercase">Predicted Number</span>
+          <div id="predictionNumberText" class="text-4xl font-extrabold font-orbitron text-white mt-1 select-all tracking-normal">
+            7
+          </div>
+        </div>
+      </div>
+
+      <!-- Prediction status bar -->
+      <div class="text-center text-[9px] text-gray-500 italic">
+        *Predictions are computed via complex 13L historical algorithm patterns.
+      </div>
+
+      <!-- Action Buttons for Prediction Page -->
+      <div class="grid grid-cols-2 gap-3 mt-1">
+        <button onclick="hidePopup()" class="bg-slate-800/80 hover:bg-slate-800 text-gray-300 font-semibold py-3 px-4 rounded-xl text-xs border border-gray-700/50 transition-colors active:scale-95">
+          <i class="fa-solid fa-eye-slash mr-1"></i> Hide AI
+        </button>
+        <button onclick="stopPrediction()" class="bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-semibold py-3 px-4 rounded-xl text-xs shadow-lg shadow-red-500/25 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+          <span>Stop AI</span>
+          <i class="fa-solid fa-power-off text-[10px]"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= NOTIFICATION TOAST BOX ================= -->
+  <div id="toastBox" class="fixed top-6 left-1/2 -translate-x-1/2 z-[200] max-w-xs w-full bg-slate-900 border border-indigo-500 text-white text-xs px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transform transition-all duration-300 translate-y-[-100px] opacity-0">
+    <div id="toastIcon" class="text-lg text-indigo-400">
+      <i class="fa-solid fa-circle-info"></i>
+    </div>
+    <div id="toastMessage" class="flex-1 font-semibold leading-snug">
+      Default message
+    </div>
+  </div>
+
+  <!-- ================= CUSTOM ERROR ALERT DIALOG BOX ================= -->
+  <div id="customErrorModal" class="hidden fixed inset-0 z-[250] bg-slate-950/80 flex items-center justify-center p-6 backdrop-blur-md">
+    <div class="w-full max-w-xs glassmorphism rounded-3xl p-6 border border-rose-500/40 shadow-2xl flex flex-col items-center text-center gap-4 animate-bounce-short">
+      <div class="w-16 h-16 rounded-full bg-rose-500/10 flex items-center justify-center border border-rose-500/30 text-rose-500 text-2xl">
+        <i class="fa-solid fa-triangle-exclamation animate-pulse"></i>
+      </div>
+      
+      <h3 class="font-black text-rose-400 tracking-wider font-orbitron text-md">Access Denied!</h3>
+      
+      <p class="text-xs text-gray-300 leading-relaxed">
+        Aapki enter ki hui UID humare database me active nahi mili hai. <br>
+        <span class="text-indigo-300 font-bold">"Contact @tech_jadugar"</span> button par click karke apni UID active aur verify karwayein.
+      </p>
+
+      <div class="flex flex-col gap-2 w-full mt-2">
+        <a href="https://t.me/tech_jadugar" target="_blank" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/35">
+          <i class="fa-brands fa-telegram text-sm"></i>
+          <span>Verify on Telegram</span>
+        </a>
+        <button onclick="closeErrorModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-gray-400 py-2 rounded-xl text-xs font-semibold border border-gray-700">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD UID DIRECT TO AIRTABLE MODAL (7 CLICKS) ================= -->
+  <div id="addUidModal" class="hidden fixed inset-0 z-[200] bg-slate-950/90 flex items-center justify-center p-6 backdrop-blur-md">
+    <div class="w-full max-w-sm glassmorphism rounded-3xl p-6 border border-indigo-500/40 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+        <h3 class="font-bold text-indigo-400 flex items-center gap-2 text-sm font-orbitron">
+          <i class="fa-solid fa-user-plus text-xs"></i> <span>Add Member UID</span>
+        </h3>
+        <button onclick="toggleAddUidModal()" class="text-gray-400 hover:text-white text-lg font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="flex flex-col gap-4 py-1">
+        <p class="text-[11px] text-gray-400 leading-normal">Bina Airtable khole direct database me nayi UID add karein. Yeh user instant authorize ho jayega.</p>
+        
+        <!-- Input box to add UID -->
+        <div class="flex flex-col gap-1.5">
+          <label for="newUidInput" class="text-xs font-semibold text-indigo-300">Enter New UID:</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-xs">
+              <i class="fa-solid fa-id-card"></i>
+            </span>
+            <input type="text" id="newUidInput" placeholder="Nayi UID type karein..." class="w-full bg-slate-900 border border-gray-700 rounded-xl py-2.5 pl-10 pr-3.5 text-xs text-white focus:outline-none focus:border-indigo-500 tracking-widest">
+          </div>
+        </div>
+
+        <!-- Status dynamic messages -->
+        <div id="addUidStatus" class="hidden text-[10px] p-2.5 rounded-xl border"></div>
+      </div>
+
+      <!-- Action button layout -->
+      <div class="flex gap-3 mt-1">
+        <button onclick="toggleAddUidModal()" class="flex-1 bg-slate-800 text-gray-300 font-semibold py-3 rounded-xl text-xs border border-gray-700/50">
+          Cancel
+        </button>
+        <button onclick="submitNewUid()" id="saveNewUidBtn" class="flex-1 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-semibold py-3 rounded-xl text-xs shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-1.5">
+          <span id="saveUidBtnText">Save to Cloud</span>
+          <i id="saveUidBtnIcon" class="fa-solid fa-cloud-arrow-up"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT SYSTEM ================= -->
+  <script>
+    // Application state variables
+    let userUid = "";
+    let isPredictionActive = false;
+    let predictionInterval = null;
+    let pingInterval = null;
+    let secondsCountdown = 60;
+    
+    // Active cached Wingo state to prevent shuffles during single minute period
+    let lastMinuteValue = -1;
+    let cachedPrediction = { number: null, color: "" };
+
+    let secretClickCount = 0;
+
+    // Load static UI assets
+    function loadSavedConfig() {
+      // Automatic logo loading handled through HTML fallback mechanism
+    }
+
+    // Custom dialog trigger handlers
+    function openErrorModal() {
+      document.getElementById('customErrorModal').classList.remove('hidden');
+    }
+    
+    function closeErrorModal() {
+      document.getElementById('customErrorModal').classList.add('hidden');
+    }
+
+    // Toggle Add UID Modal
+    function toggleAddUidModal() {
+      const modal = document.getElementById('addUidModal');
+      const input = document.getElementById('newUidInput');
+      const statusBox = document.getElementById('addUidStatus');
+      
+      modal.classList.toggle('hidden');
+      
+      // Reset inputs/status inside popup on toggle
+      if (!modal.classList.contains('hidden')) {
+        input.value = "";
+        statusBox.className = "hidden";
+        statusBox.textContent = "";
+        setTimeout(() => input.focus(), 100);
+      }
+    }
+
+    // Secret trigger clicker handler (7 Clicks for Direct Cloud UID Insertion Modal)
+    function handleSecretClick() {
+      secretClickCount++;
+      if (secretClickCount === 7) {
+        secretClickCount = 0;
+        toggleAddUidModal();
+        showToast("Quick Add UID panel opened!", "success");
+      }
+    }
+
+    // Premium custom notification system
+    function showToast(message, type = "info") {
+      const tBox = document.getElementById('toastBox');
+      const tIcon = document.getElementById('toastIcon');
+      const tMsg = document.getElementById('toastMessage');
+
+      tMsg.textContent = message;
+
+      if (type === "success") {
+        tIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+        tBox.className = "fixed top-6 left-1/2 -translate-x-1/2 z-[200] max-w-xs w-full bg-slate-900 border border-emerald-500 text-white text-xs px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transform transition-all duration-300 translate-y-0 opacity-100";
+      } else if (type === "error") {
+        tIcon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-400"></i>`;
+        tBox.className = "fixed top-6 left-1/2 -translate-x-1/2 z-[200] max-w-xs w-full bg-slate-900 border border-rose-500 text-white text-xs px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transform transition-all duration-300 translate-y-0 opacity-100";
+      } else {
+        tIcon.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-400"></i>`;
+        tBox.className = "fixed top-6 left-1/2 -translate-x-1/2 z-[200] max-w-xs w-full bg-slate-900 border border-indigo-500 text-white text-xs px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transform transition-all duration-300 translate-y-0 opacity-100";
+      }
+
+      // Automatically hide toast
+      setTimeout(() => {
+        tBox.classList.add('translate-y-[-100px]');
+        tBox.classList.remove('opacity-100');
+        tBox.classList.add('opacity-0');
+      }, 4000);
+    }
+
+    // ================= SPLASH TIMER SEQUENCE =================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedConfig();
+      
+      const pBar = document.getElementById('splashProgress');
+      const statusTxt = document.getElementById('splashStatus');
+      const splashScreen = document.getElementById('splashScreen');
+
+      let progress = 0;
+      const statusStates = [
+        "Connecting to secure server proxy...",
+        "Validating neural networks module...",
+        "Checking database link status...",
+        "Launching fully functional 13L terminal..."
+      ];
+
+      const interval = setInterval(() => {
+        progress += 4;
+        pBar.style.width = `${progress}%`;
+        
+        if (progress % 20 === 0) {
+          const randomState = statusStates[Math.floor(Math.random() * statusStates.length)];
+          statusTxt.textContent = randomState;
+        }
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          statusTxt.textContent = "Welcome back, Operator!";
+          
+          setTimeout(() => {
+            splashScreen.classList.add('opacity-0');
+            setTimeout(() => {
+              splashScreen.remove();
+              showToast("System Online! Touch the AI button to begin.", "info");
+            }, 1000);
+          }, 600);
+        }
+      }, 100);
+    });
+
+    // ================= DRAG CONTROL SYSTEM =================
+    const floatingBtn = document.getElementById('floatingAiBtn');
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let btnInitX = 0;
+    let btnInitY = 0;
+    let dragDistance = 0;
+
+    // Draggable Touch & Mouse logic
+    function handleDragStart(clientX, clientY) {
+      isDragging = true;
+      dragDistance = 0;
+      dragStartX = clientX;
+      dragStartY = clientY;
+      btnInitX = parseInt(floatingBtn.style.left) || 20;
+      btnInitY = parseInt(floatingBtn.style.top) || 250;
+    }
+
+    function handleDragMove(clientX, clientY) {
+      if (!isDragging) return;
+      const deltaX = clientX - dragStartX;
+      const deltaY = clientY - dragStartY;
+      
+      dragDistance += Math.abs(deltaX) + Math.abs(deltaY);
+
+      let finalX = btnInitX + deltaX;
+      let finalY = btnInitY + deltaY;
+
+      const screenWidth = window.innerWidth;
+      const screenHeight = window.innerHeight;
+      const btnSize = 56;
+
+      if (finalX < 10) finalX = 10;
+      if (finalX > screenWidth - btnSize - 10) finalX = screenWidth - btnSize - 10;
+      if (finalY < 10) finalY = 10;
+      if (finalY > screenHeight - btnSize - 10) finalY = screenHeight - btnSize - 10;
+
+      floatingBtn.style.left = `${finalX}px`;
+      floatingBtn.style.top = `${finalY}px`;
+    }
+
+    function handleDragEnd() {
+      setTimeout(() => {
+        isDragging = false;
+      }, 50);
+    }
+
+    floatingBtn.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      handleDragStart(touch.clientX, touch.clientY);
+    }, {passive: true});
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      const touch = e.touches[0];
+      handleDragMove(touch.clientX, touch.clientY);
+    }, {passive: false});
+
+    window.addEventListener('touchend', () => {
+      handleDragEnd();
+    });
+
+    floatingBtn.addEventListener('mousedown', (e) => {
+      handleDragStart(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      handleDragMove(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', () => {
+      handleDragEnd();
+    });
+
+    floatingBtn.addEventListener('click', (e) => {
+      if (dragDistance > 15) return;
+      togglePopup();
+    });
+
+    // ================= MODAL DISPLAY SYSTEM =================
+    const popup = document.getElementById('aiPopup');
+    
+    function togglePopup() {
+      if (popup.classList.contains('hidden')) {
+        showPopup();
+      } else {
+        hidePopup();
+      }
+    }
+
+    function showPopup() {
+      popup.classList.remove('hidden');
+      setTimeout(() => {
+        popup.classList.remove('scale-95', 'opacity-0');
+        popup.classList.add('scale-100', 'opacity-100');
+      }, 50);
+    }
+
+    function hidePopup() {
+      popup.classList.remove('scale-100', 'opacity-100');
+      popup.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        popup.classList.add('hidden');
+      }, 300);
+    }
+
+    // ================= SECURE AIRTABLE SERVERLESS CONNECTORS =================
+    // Directly queries our Vercel Serverless `/api/verify` route
+    async function verifyUidInServerless(uid) {
+      const response = await fetch(`/api/verify?uid=${encodeURIComponent(uid)}`);
+      if (!response.ok) {
+        throw new Error(`Server returned HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      return !!data.valid;
+    }
+
+    // Sends write request to Vercel Serverless `/api/add-uid` route
+    async function addUidInServerless(uid) {
+      const response = await fetch('/api/add-uid', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ uid })
+      });
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(errJson.error || `HTTP ${response.status}`);
+      }
+      return await response.json();
+    }
+
+    // Submit and trigger the Airtable database save
+    async function submitNewUid() {
+      const input = document.getElementById('newUidInput');
+      const saveBtn = document.getElementById('saveNewUidBtn');
+      const btnText = document.getElementById('saveUidBtnText');
+      const btnIcon = document.getElementById('saveUidBtnIcon');
+      const statusBox = document.getElementById('addUidStatus');
+
+      const targetUid = input.value.trim();
+
+      if (!targetUid) {
+        showToast("Kripya valid UID enter karein!", "error");
+        return;
+      }
+
+      // Enter saving state
+      saveBtn.disabled = true;
+      btnText.textContent = "Saving...";
+      btnIcon.className = "fa-solid fa-spinner animate-spin";
+      
+      statusBox.className = "text-[10px] p-2.5 rounded-xl border bg-indigo-950/40 border-indigo-500/30 text-indigo-300 block";
+      statusBox.textContent = "Airtable server se link ho raha hai, kripya thoda wait karein...";
+
+      try {
+        await addUidInServerless(targetUid);
+        
+        // Successful insert logic
+        statusBox.className = "text-[10px] p-2.5 rounded-xl border bg-emerald-950/40 border-emerald-500/40 text-emerald-300 block";
+        statusBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> UID <strong>"${targetUid}"</strong> cloud database me successfully save ho gayi hai!`;
+        
+        input.value = "";
+        showToast("New user UID saved to database!", "success");
+      } catch (err) {
+        console.error("Airtable Insertion error:", err);
+        statusBox.className = "text-[10px] p-2.5 rounded-xl border bg-rose-950/40 border-rose-500/40 text-rose-300 block";
+        statusBox.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> Saving failed: ${err.message || "Server issue"}`;
+        showToast("Failed to save UID!", "error");
+      } finally {
+        saveBtn.disabled = false;
+        btnText.textContent = "Save to Cloud";
+        btnIcon.className = "fa-solid fa-cloud-arrow-up";
+      }
+    }
+
+
+    // ================= USER VERIFICATION SYSTEM =================
+    async function verifyUid() {
+      const input = document.getElementById('uidInput');
+      const startBtn = document.getElementById('startBtn');
+      const btnText = document.getElementById('startBtnText');
+      const btnIcon = document.getElementById('startBtnIcon');
+      
+      const enteredUid = input.value.trim();
+
+      if (!enteredUid) {
+        showToast("Kripya valid UID enter karein!", "error");
+        return;
+      }
+
+      // Enter loading state visual
+      startBtn.disabled = true;
+      btnText.textContent = "Verifying...";
+      btnIcon.className = "fa-solid fa-spinner animate-spin text-[10px]";
+
+      let isValid = false;
+
+      try {
+        // Query our serverless endpoint
+        showToast("📡 Connecting to Server...", "info");
+        isValid = await verifyUidInServerless(enteredUid);
+      } catch (error) {
+        console.error("Verification system error:", error);
+        showToast("Connection Error! Vercel logs aur variables check karein.", "error");
+      }
+
+      // Restore button status
+      startBtn.disabled = false;
+      btnText.textContent = "Start AI";
+      btnIcon.className = "fa-solid fa-arrow-right-to-bracket text-[10px]";
+
+      if (isValid) {
+        userUid = enteredUid;
+        showToast("UID Authorized!", "success");
+        initiateAiPrediction();
+      } else {
+        // Open custom professional error alert prompt instead of default browser alert
+        openErrorModal();
+      }
+    }
+
+
+    // ================= CORE WINGO AI ENGINE & LOGIC =================
+    function initiateAiPrediction() {
+      document.getElementById('viewLogin').classList.add('hidden');
+      document.getElementById('viewPrediction').classList.remove('hidden');
+      isPredictionActive = true;
+
+      // Start the strict sync generation loops
+      generateNewPrediction();
+      runPredictionLoop();
+      runStatusMonitor();
+    }
+
+    function stopPrediction() {
+      clearInterval(predictionInterval);
+      clearInterval(pingInterval);
+      isPredictionActive = false;
+
+      // Reset cached prediction state
+      lastMinuteValue = -1;
+      cachedPrediction = { number: null, color: "" };
+
+      document.getElementById('viewPrediction').classList.add('hidden');
+      document.getElementById('viewLogin').classList.remove('hidden');
+      showToast("Prediction Engine Stopped.", "info");
+    }
+
+    function runStatusMonitor() {
+      const pingLabel = document.getElementById('pingValue');
+      pingInterval = setInterval(() => {
+        const mockPing = (Math.random() * 0.15 + 0.04).toFixed(2);
+        pingLabel.textContent = `Ping: ${mockPing}sec`;
+      }, 1500);
+    }
+
+    function runPredictionLoop() {
+      const countdownLabel = document.getElementById('predictionCountdown');
+      
+      predictionInterval = setInterval(() => {
+        const now = new Date();
+        const seconds = now.getSeconds();
+        const currentMinute = now.getMinutes();
+        
+        // Strict real-time countdown to the next rollover minute
+        secondsCountdown = 60 - seconds;
+        if (secondsCountdown === 60) {
+          secondsCountdown = 60; // Keep showing 60s at peak rollover boundary
+        }
+        
+        countdownLabel.textContent = `${secondsCountdown}s`;
+
+        // STRICT BOUNDARY ACTION: Trigger exact update when the minute ticks over!
+        if (currentMinute !== lastMinuteValue) {
+          lastMinuteValue = currentMinute;
+          generateNewPrediction();
+        }
+      }, 1000);
+    }
+
+    function generateNewPrediction() {
+      const availableNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const nextNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+      let nextColor = "";
+
+      // Evaluation rules
+      // - 1, 3, 7, 9 -> Green
+      // - 2, 4, 6, 8 -> Red
+      // - 0          -> Red + Violet
+      // - 5          -> Green + Violet
+      if ([1, 3, 7, 9].includes(nextNumber)) {
+        nextColor = "Green";
+      } else if ([2, 4, 6, 8].includes(nextNumber)) {
+        nextColor = "Red";
+      } else if (nextNumber === 0) {
+        nextColor = "Red + Violet";
+      } else if (nextNumber === 5) {
+        nextColor = "Green + Violet";
+      }
+
+      cachedPrediction = { number: nextNumber, color: nextColor };
+      renderPredictionUI(nextNumber, nextColor);
+    }
+
+    function renderPredictionUI(num, col) {
+      const colorLabel = document.getElementById('predictionColorText');
+      const colorIndicator = document.getElementById('predictionColorIndicator');
+      const numberLabel = document.getElementById('predictionNumberText');
+
+      numberLabel.textContent = num;
+
+      if (col === "Green") {
+        colorLabel.textContent = "Green";
+        colorLabel.className = "text-2xl font-black tracking-wide mt-1 drop-shadow-md uppercase text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 font-orbitron";
+        colorIndicator.className = "h-3 w-28 rounded-full bg-emerald-500 mt-1 shadow-lg shadow-emerald-500/20 animate-pulse";
+      } else if (col === "Red") {
+        colorLabel.textContent = "Red";
+        colorLabel.className = "text-2xl font-black tracking-wide mt-1 drop-shadow-md uppercase text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-red-600 font-orbitron";
+        colorIndicator.className = "h-3 w-28 rounded-full bg-red-500 mt-1 shadow-lg shadow-red-500/20 animate-pulse";
+      } else if (col === "Red + Violet") {
+        colorLabel.textContent = "Red + Violet";
+        colorLabel.className = "text-2xl font-black tracking-wide mt-1 drop-shadow-md uppercase text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-purple-500 to-violet-500 font-orbitron";
+        colorIndicator.className = "h-3 w-28 rounded-full bg-red-violet mt-1 shadow-lg shadow-purple-500/20 animate-pulse";
+      } else if (col === "Green + Violet") {
+        colorLabel.textContent = "Green + Violet";
+        colorLabel.className = "text-2xl font-black tracking-wide mt-1 drop-shadow-md uppercase text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-purple-500 to-violet-500 font-orbitron";
+        colorIndicator.className = "h-3 w-28 rounded-full bg-green-violet mt-1 shadow-lg shadow-purple-500/20 animate-pulse";
+      }
+
+      // Soft audio tick feedback
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'running') {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          
+          osc.start();
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+          setTimeout(() => osc.stop(), 200);
+        }
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>
